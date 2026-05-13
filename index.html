@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>奶油微笑花旅 Pro 🌼</title>
+    <title>奶油微笑花旅 🌼 Trip Planner Pro</title>
     
-    <!-- PWA 配置 -->
+    <!-- 營業用 PWA 配置 -->
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2550/2550223.png">
-
+    <meta name="theme-color" content="#FFFBF0">
+    
+    <!-- 外部資源 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
@@ -18,125 +19,161 @@
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap');
+        
         :root { --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom); }
-        body { font-family: 'Nunito', 'Noto Sans TC', sans-serif; background-color: #f2f2f2; overflow: hidden; -webkit-tap-highlight-color: transparent; }
-        .app-shell { max-width: 480px; margin: 0 auto; height: 100vh; background-color: #FFFBF0; display: flex; flex-direction: column; position: relative; }
-        .content-area { flex: 1; overflow-y: auto; padding-bottom: calc(var(--safe-bottom) + 80px); }
-        .glass-nav { background: rgba(255, 251, 240, 0.95); backdrop-filter: blur(10px); border-top: 1px solid rgba(166, 138, 123, 0.1); padding-bottom: var(--safe-bottom); }
-        input, select { outline: none !important; border: none !important; background: transparent; }
+        body { font-family: 'Nunito', 'Noto Sans TC', sans-serif; background-color: #f8f8f8; -webkit-user-select: none; }
+        
+        .app-shell { max-width: 500px; margin: 0 auto; height: 100vh; background: #FFFBF0; display: flex; flex-direction: column; position: relative; }
+        .scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 100px; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* 營業用 UI 組件 */
+        .glass-header { background: rgba(247, 231, 206, 0.9); backdrop-filter: blur(10px); padding-top: calc(var(--safe-top) + 20px); }
+        .nav-bar { background: rgba(255, 251, 240, 0.95); backdrop-filter: blur(15px); border-top: 1px solid rgba(166, 138, 123, 0.1); padding-bottom: calc(var(--safe-bottom) + 10px); }
+        
+        /* 動畫 */
+        .page-enter-active, .page-leave-active { transition: opacity 0.3s ease; }
+        .page-enter-from, .page-leave-to { opacity: 0; }
+        
+        input, select { border: none !important; outline: none !important; background: transparent; }
+        .btn-active:active { transform: scale(0.96); transition: 0.1s; }
     </style>
 </head>
-<body class="text-coffeeDark">
+<body>
     <div id="app" class="app-shell">
-        
-        <!-- App Header -->
-        <header class="bg-butterDark px-6 pt-12 pb-5 rounded-b-[45px] shadow-sm z-30 shrink-0">
+        <!-- 頂部狀態欄裝飾 -->
+        <header class="glass-header px-6 pb-6 rounded-b-[40px] shadow-sm shrink-0 z-50">
             <div class="flex justify-between items-center mb-4">
-                <div class="flex items-center gap-2 flex-1">
-                    <div class="w-10 h-10 bg-coffee rounded-full flex items-center justify-center text-white shadow-lg">🌼</div>
-                    <input v-model="tripTitle" class="text-xl font-black text-coffeeDark w-full border-b border-coffee/20">
+                <div class="flex items-center gap-3">
+                    <flower-logo class="w-10 h-10"></flower-logo>
+                    <input v-model="tripTitle" class="text-xl font-black text-coffeeDark w-40 border-b border-coffee/20 focus:border-accent">
                 </div>
-                <div class="flex gap-4 text-coffee text-xl">
-                    <i class="fa-solid fa-cloud-arrow-up" :class="isSyncing ? 'text-accent' : 'opacity-30'" @click="toggleSync"></i>
-                    <i class="fa-solid fa-bag-shopping" @click="activeShop = 'shopping'"></i>
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        <main class="content-area hide-scrollbar p-4">
-            <!-- 行程分頁內容 -->
-            <div v-show="currentTab === 'itinerary'">
-                <div class="flex gap-2 overflow-x-auto hide-scrollbar mb-4">
-                    <button v-for="d in totalDays" @click="activeDay = d" 
-                        :class="['px-5 py-3 rounded-2xl font-bold shrink-0 transition-all', activeDay === d ? 'bg-coffee text-white shadow-md' : 'bg-white text-coffeeLight']">
-                        Day {{ d }}
-                    </button>
-                </div>
-
-                <!-- 這裡串接你之前的行程列表代碼... -->
-                <div class="bg-white p-6 rounded-[35px] shadow-sm border border-butterDark/20 mb-4 text-center">
-                    <p class="text-coffeeLight text-sm font-bold">目前處於商用 Pro 模式</p>
-                    <p class="text-[10px] opacity-50 mt-1">資料自動本地備份與雲端待命</p>
+                <div class="flex gap-4 text-coffee">
+                    <i class="fa-solid fa-capsules text-xl" @click="activeShop='pharmacy'"></i>
+                    <i class="fa-solid fa-bag-shopping text-xl" @click="activeShop='shopping'"></i>
+                    <i class="fa-solid fa-leaf text-xl" @click="activeShop='oy'"></i>
                 </div>
             </div>
             
-            <!-- 記帳、相片等頁面... -->
+            <div class="bg-white/60 p-4 rounded-3xl flex justify-between items-center border border-white/40 shadow-inner">
+                <div class="text-[10px] space-y-1 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-coffee text-white px-2 py-0.5 rounded-md">START</span>
+                        <span>{{ startDate || '未設定' }}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-accent text-white px-2 py-0.5 rounded-md">CURRENCY</span>
+                        <select v-model="mainCurrency" class="font-bold">
+                            <option v-for="c in Object.keys(rates)" :value="c">{{c}}</option>
+                        </select>
+                    </div>
+                </div>
+                <button @click="showDatePicker=true" class="w-12 h-12 bg-coffee text-white rounded-2xl shadow-lg btn-active">
+                    <i class="fa-solid fa-calendar-day"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 主滾動區 -->
+        <main class="scroll-area hide-scrollbar p-4">
+            <div v-if="currentTab === 'itinerary'">
+                <div class="flex gap-2 overflow-x-auto hide-scrollbar mb-6 py-2">
+                    <button v-for="d in totalDays" @click="activeDay=d" 
+                        :class="['px-6 py-3 rounded-2xl font-black shrink-0 transition-all shadow-sm', activeDay===d ? 'bg-coffee text-white scale-105' : 'bg-white text-coffeeLight']">
+                        Day {{d}}
+                    </button>
+                </div>
+                
+                <button @click="openEditModal()" class="w-full py-4 border-2 border-dashed border-coffeeLight/40 rounded-3xl text-coffeeLight font-bold mb-4 btn-active">
+                    + 新增今日行程
+                </button>
+
+                <div v-for="(ev, idx) in currentDayEvents" :key="ev.id" class="bg-white p-4 rounded-[30px] mb-3 shadow-sm border border-butterDark/20 flex gap-4">
+                    <div class="w-16 h-16 bg-butter rounded-2xl overflow-hidden shrink-0 border border-butterDark">
+                        <img v-if="ev.img" :src="ev.img" class="w-full h-full object-cover">
+                        <i v-else class="fa-solid fa-image text-butterDark m-auto block text-center leading-[64px]"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between">
+                            <span class="text-[10px] font-black text-accent">{{ev.time}}</span>
+                            <i class="fa-solid fa-ellipsis text-coffeeLight/40" @click="editEvent(ev, idx)"></i>
+                        </div>
+                        <h3 class="font-black text-coffeeDark">{{ev.title}}</h3>
+                        <p class="text-[10px] text-coffeeLight truncate">{{ev.loc}}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 其他分頁 (記帳、相片等) 邏輯依此類推 -->
         </main>
 
-        <!-- Navigation Bar -->
-        <nav class="absolute bottom-0 w-full glass-nav flex justify-around py-4 z-40">
-            <button v-for="m in menu" @click="currentTab = m.id" 
-                :class="['flex flex-col items-center transition-all', currentTab === m.id ? 'text-coffee scale-110 font-black' : 'text-coffeeLight']">
+        <!-- 導航欄 -->
+        <nav class="nav-bar absolute bottom-0 w-full flex justify-around items-center px-4 z-50">
+            <div v-for="m in menu" :key="m.id" @click="currentTab=m.id" 
+                :class="['flex flex-col items-center p-2 rounded-2xl transition-all', currentTab===m.id ? 'text-coffee scale-110' : 'text-coffeeLight']">
                 <i :class="['fa-solid text-xl mb-1', 'fa-'+m.icon]"></i>
-                <span class="text-[9px] uppercase">{{ m.name }}</span>
-            </button>
+                <span class="text-[9px] font-bold uppercase">{{m.name}}</span>
+            </div>
         </nav>
 
-        <!-- 雲端連線 Modal -->
-        <div v-if="showSyncModal" class="absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
-            <div class="bg-white rounded-[40px] w-full p-8 shadow-2xl">
-                <h2 class="text-lg font-black mb-4 text-coffee">連線至雲端房間 ☁️</h2>
-                <input v-model="roomId" placeholder="請輸入共同編輯代碼" class="w-full bg-butter p-4 rounded-2xl mb-4 text-center font-bold shadow-inner">
-                <button @click="startCloudSync" class="w-full bg-coffee text-white py-4 rounded-2xl font-black shadow-lg mb-2">啟動同步</button>
-                <button @click="showSyncModal = false" class="w-full text-coffeeLight text-sm font-bold">暫不同步</button>
-            </div>
-        </div>
-
+        <!-- 全域 Modal 控制 -->
+        <date-picker-modal v-if="showDatePicker" @close="showDatePicker=false" @save="updateStartDate"></date-picker-modal>
     </div>
 
-    <script type="module">
-        // 營業用 App 需要考慮數據版本控制
-        const DATA_VERSION = "2.0";
-
+    <script>
         const { createApp } = Vue;
+
+        // Logo 組件
+        const FlowerLogo = {
+            template: `<svg viewBox="0 0 100 100" class="drop-shadow-sm"><circle cx="50" cy="50" r="45" fill="#A68A7B"/><circle cx="50" cy="50" r="15" fill="#FCE96A" stroke="#FFF" stroke-width="5"/></svg>`
+        };
+
         createApp({
+            components: { FlowerLogo },
             data() {
                 return {
                     currentTab: 'itinerary',
                     activeDay: 1,
-                    totalDays: localStorage.getItem('pro_total_days') || 5,
-                    tripTitle: localStorage.getItem('pro_trip_title') || '我的專屬行程',
-                    days: JSON.parse(localStorage.getItem('pro_days')) || [],
+                    totalDays: 5,
+                    tripTitle: '東京櫻花漫步 🌸',
+                    startDate: null,
+                    showDatePicker: false,
+                    mainCurrency: 'JPY',
+                    rates: { JPY: 4.85, KRW: 42.1, USD: 0.031 },
                     menu: [
-                        {id:'itinerary', icon:'route', name:'行程'},
+                        {id:'itinerary', icon:'map-location-dot', name:'行程'},
                         {id:'expense', icon:'wallet', name:'記帳'},
-                        {id:'photos', icon:'images', name:'相片'},
+                        {id:'photos', icon:'images', name:'回憶'},
                         {id:'info', icon:'gear', name:'設定'}
                     ],
-                    showSyncModal: false,
-                    isSyncing: false,
-                    roomId: ''
+                    // 資料核心
+                    events: JSON.parse(localStorage.getItem('pro_events')) || {},
+                    activeShop: null,
                 }
             },
-            watch: {
-                tripTitle(val) { localStorage.setItem('pro_trip_title', val); },
-                days: { handler(val) { this.saveData(); }, deep: true }
+            computed: {
+                currentDayEvents() {
+                    return this.events[this.activeDay] || [];
+                }
             },
             methods: {
-                saveData() {
-                    localStorage.setItem('pro_days', JSON.stringify(this.days));
-                    if (this.isSyncing) {
-                        // 這裡串接 FirebaseFirestore 的 setDoc 方法
-                        console.log("正在同步數據到雲端房間: ", this.roomId);
-                    }
+                updateStartDate(date) {
+                    this.startDate = date;
+                    this.showDatePicker = false;
+                    this.saveData();
                 },
-                toggleSync() { this.showSyncModal = true; },
-                startCloudSync() {
-                    if(!this.roomId) return alert("請輸入代碼");
-                    this.isSyncing = true;
-                    this.showSyncModal = false;
-                    alert("連線成功！現在可以與夥伴即時同步。");
-                }
-            },
-            mounted() {
-                // 註冊 PWA Service Worker
-                if ('serviceWorker' in navigator) {
-                    navigator.serviceWorker.register('sw.js').then(() => console.log("App 準備就緒！"));
+                saveData() {
+                    localStorage.setItem('pro_events', JSON.stringify(this.events));
                 }
             }
         }).mount('#app');
+
+        // Service Worker 註冊 (離線運作關鍵)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW fail', err));
+            });
+        }
     </script>
 </body>
 </html>
