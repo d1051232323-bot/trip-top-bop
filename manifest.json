@@ -1,0 +1,15 @@
+{
+  "name": "奶油微笑花旅 Pro",
+  "short_name": "花旅",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFBF0",
+  "theme_color": "#A68A7B",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2550/2550223.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
